@@ -1,16 +1,66 @@
-# React + Vite
+# Sunday Club Café
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Responsive React 18 café website and admin dashboard built with Vite, React Router, and Axios. Client data and admin records are loaded from the supplied Scalino API; the app does not seed or substitute mock records.
 
-Currently, two official plugins are available:
+## Setup
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Requirements: Node.js and npm.
 
-## React Compiler
+```bash
+npm install
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Copy `.env.example` to `.env.local` and set the local admin demo credentials. The API URL is already set to the supplied service:
 
-## Expanding the Oxlint configuration
+```env
+VITE_API_BASE_URL=https://mockapi.scalinotechnologies.com/api/v1
+VITE_ADMIN_USERNAME=admin
+VITE_ADMIN_PASSWORD=choose-a-local-demo-password
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Start the app:
+
+```bash
+npm run dev
+```
+
+Available checks:
+
+```bash
+npm run build
+npm run lint
+```
+
+## Client website
+
+- Live menu items and categories with category filters, offer pricing, loading, empty, and error states.
+- Live team members, testimonials, and opening hours.
+- Reservation request form with required fields, guest limits, phone validation, and submission feedback.
+- Contact form with browser validation and submission feedback.
+- Responsive home, menu, story, contact, and reservation routes.
+
+## Admin panel
+
+Open `/admin/login` or choose Admin from the navigation. The local demo defaults (when the two admin environment variables are omitted) are:
+
+- Username: `admin`
+- Password: `sundayclub-demo`
+
+The Swagger API has no admin login endpoint, so this sign-in is a browser-session gate only; it is not server authentication and must not be used to protect a production system. Set local credentials through `.env.local`; never commit that file.
+
+The dashboard reads live record counts. Admin sections support:
+
+- Add, edit, and delete menu categories and menu items.
+- Add, edit, and delete team members, testimonials, and opening hours.
+- View and delete reservations and contact messages.
+
+The admin UI asks for confirmation before deletion. Only operate on records you are authorized to manage. If making test records, prefix them with your name and clean up only those records before submission.
+
+## API structure
+
+- `src/api/apiClient.js`: shared Axios client, JSON `Accept` header, `ResponseCode` validation, and normalized errors.
+- `src/api/cafeService.js`: team, testimonial, opening-hour, reservation, and contact operations.
+- `src/api/menuService.js`: menu-category and menu-item operations.
+- `src/admin/adminResources.js`: reusable admin CRUD field and endpoint configuration.
+
+The browser app calls the supplied API directly. No live create, update, or delete requests were made while implementing the frontend.
