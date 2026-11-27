@@ -17,7 +17,7 @@ export default function Navbar() {
         <header className="site-header">
             <div className="site-header-inner">
                 <Link className="brand" to="/" aria-label="Sunday Club home" onClick={() => setOpen(false)}>
-                    <span className="brand-flower" aria-hidden="true">✳</span>
+
                     <span>sunday club<span className="brand-dot">.</span></span>
                 </Link>
                 <button

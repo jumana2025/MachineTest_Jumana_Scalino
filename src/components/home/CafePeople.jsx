@@ -2,6 +2,13 @@ import { useEffect, useState } from "react";
 import cafeService from "../../api/cafeService";
 import { asArray, getId, readField, resolveImageUrl } from "../../api/responseUtils";
 
+const teamPortraits = [
+    "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=720&q=85",
+    "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=720&q=85",
+    "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=720&q=85",
+    "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=720&q=85",
+];
+
 function RatingDisplay({ rating }) {
     const numeric = Number(rating) || 0;
     const starsCount = numeric > 5 ? 5 : Math.max(0, Math.min(5, Math.round(numeric)));
@@ -13,34 +20,79 @@ function RatingDisplay({ rating }) {
     );
 }
 
-function PeopleSection({ title, subtitle, records, loading, error, type }) {
-    const isTeam = type === "team members";
-
+function TeamSection({ records, loading, error }) {
     return (
         <section className="people-section">
             <div className="people-heading">
                 <div>
-                    <p className="eyebrow">{subtitle}</p>
-                    <h2>{title}</h2>
+                    <p className="eyebrow">A FEW FRIENDLY FACES</p>
+                    <h2>The people behind your cup.</h2>
                 </div>
             </div>
-            {loading && <p className="resource-state" role="status">Loading {type}…</p>}
+            {loading && <p className="resource-state" role="status">Loading team members…</p>}
             {error && <p className="resource-error" role="alert">{error}</p>}
             {!loading && !error && records.length === 0 && (
-                <p className="resource-empty">No {type} to show just yet.</p>
+                <p className="resource-empty">No team members to show just yet.</p>
+            )}
+            {!loading && !error && records.length > 0 && (
+                <div className="people-grid">
+                    {records.slice(0, 4).map((record, index) => {
+                        const id = getId(record);
+                        const image = resolveImageUrl(record, "Base64Image", "ImagePath", "ExistingImagePath") || teamPortraits[index];
+                        const name = readField(record, "Name", "Sunday Club team member");
+                        const bio = readField(record, "SubText", "");
+                        return (
+                            <article className="person-card team-card" key={id ?? `${name}-${index}`}>
+                                {image && (
+                                    <img
+                                        src={image}
+                                        alt={name}
+                                        loading="lazy"
+                                        onError={(event) => {
+                                            if (event.currentTarget.src !== teamPortraits[index]) {
+                                                event.currentTarget.src = teamPortraits[index];
+                                            } else {
+                                                event.currentTarget.style.display = "none";
+                                            }
+                                        }}
+                                    />
+                                )}
+                                <h3>{name}</h3>
+                                <p className="person-role">{readField(record, "Designation", "Team")}</p>
+                                {bio && <p>{bio}</p>}
+                            </article>
+                        );
+                    })}
+                </div>
+            )}
+        </section>
+    );
+}
+
+function TestimonialsSection({ records, loading, error }) {
+    return (
+        <section className="people-section">
+            <div className="people-heading">
+                <div>
+                    <p className="eyebrow">FROM OUR TABLE TO YOURS</p>
+                    <h2>Kind words, shared over coffee.</h2>
+                </div>
+            </div>
+            {loading && <p className="resource-state" role="status">Loading testimonials…</p>}
+            {error && <p className="resource-error" role="alert">{error}</p>}
+            {!loading && !error && records.length === 0 && (
+                <p className="resource-empty">No testimonials to show just yet.</p>
             )}
             {!loading && !error && records.length > 0 && (
                 <div className="people-grid">
                     {records.map((record, index) => {
                         const id = getId(record);
-                        const image = isTeam
-                            ? resolveImageUrl(record, "Base64Image", "ImagePath", "ExistingImagePath")
-                            : resolveImageUrl(record, "Base64CustomerImage", "CustomerImagePath", "CustomerExistingImagePath");
-                        const name = readField(record, isTeam ? "Name" : "CustomerName", "Sunday Club guest");
-                        const description = readField(record, isTeam ? "SubText" : "Description", "");
+                        const image = resolveImageUrl(record, "Base64CustomerImage", "CustomerImagePath", "CustomerExistingImagePath");
+                        const name = readField(record, "CustomerName", "Sunday Club guest");
+                        const description = readField(record, "Description", "");
 
                         return (
-                            <article className={`person-card ${isTeam ? "team-card" : "testimonial-card"}`} key={id ?? `${name}-${index}`}>
+                            <article className="person-card testimonial-card" key={id ?? `${name}-${index}`}>
                                 {image && (
                                     <img
                                         src={image}
@@ -51,19 +103,9 @@ function PeopleSection({ title, subtitle, records, loading, error, type }) {
                                         }}
                                     />
                                 )}
-                                {isTeam ? (
-                                    <>
-                                        <h3>{name}</h3>
-                                        <p className="person-role">{readField(record, "Designation")}</p>
-                                        {description && <p>{description}</p>}
-                                    </>
-                                ) : (
-                                    <>
-                                        <RatingDisplay rating={readField(record, "Rating", 5)} />
-                                        <blockquote>{description}</blockquote>
-                                        <h3>{name}</h3>
-                                    </>
-                                )}
+                                <RatingDisplay rating={readField(record, "Rating", 5)} />
+                                <blockquote>{description}</blockquote>
+                                <h3>{name}</h3>
                             </article>
                         );
                     })}
@@ -74,7 +116,7 @@ function PeopleSection({ title, subtitle, records, loading, error, type }) {
 }
 
 export default function CafePeople() {
-    const [teams, setTeams] = useState({ records: [], loading: true, error: "" });
+    const [team, setTeam] = useState({ records: [], loading: true, error: "" });
     const [testimonials, setTestimonials] = useState({ records: [], loading: true, error: "" });
 
     useEffect(() => {
@@ -82,10 +124,10 @@ export default function CafePeople() {
 
         cafeService.getTeams()
             .then((response) => {
-                if (active) setTeams({ records: asArray(response), loading: false, error: "" });
+                if (active) setTeam({ records: asArray(response), loading: false, error: "" });
             })
             .catch((error) => {
-                if (active) setTeams({ records: [], loading: false, error: error.message });
+                if (active) setTeam({ records: [], loading: false, error: error.message });
             });
 
         cafeService.getTestimonials()
@@ -103,8 +145,8 @@ export default function CafePeople() {
 
     return (
         <div className="people-wrap" id="people">
-            <PeopleSection title="The people behind your cup." subtitle="A FEW FRIENDLY FACES" type="team members" {...teams} />
-            <PeopleSection title="Kind words, shared over coffee." subtitle="FROM OUR TABLE TO YOURS" type="testimonials" {...testimonials} />
+            <TeamSection {...team} />
+            <TestimonialsSection {...testimonials} />
         </div>
     );
 }

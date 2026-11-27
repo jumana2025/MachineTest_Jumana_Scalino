@@ -10,6 +10,13 @@ const emptyReservation = {
     Comment: "",
 };
 
+function localDateInputValue(date = new Date()) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+}
+
 function validateReservation(form) {
     if (!form.FullName.trim()) {
         return "Please enter your name.";
@@ -20,6 +27,9 @@ function validateReservation(form) {
     }
     if (!form.Date) {
         return "Please choose a reservation date.";
+    }
+    if (form.Date < localDateInputValue()) {
+        return "Please choose today or a future date.";
     }
     if (!form.Time) {
         return "Please choose a reservation time.";
@@ -50,13 +60,18 @@ export default function Reservation() {
 
         setStatus({ busy: true, error: "", success: "" });
         try {
+            // The API models Date as date-time while Time is a separate field.
+            // Noon avoids the calendar day shifting when the ISO value crosses time zones.
+            const reservationDate = new Date(`${form.Date}T12:00:00`);
             await cafeService.createReservation({
+                Id: 0,
                 FullName: form.FullName.trim(),
                 PhoneNo: form.PhoneNo.trim(),
-                Date: new Date(`${form.Date}T00:00:00.000Z`).toISOString(),
+                Date: reservationDate.toISOString(),
                 Time: form.Time,
                 BookingCount: Number(form.BookingCount),
                 Comment: form.Comment.trim(),
+                CreatedOn: new Date().toISOString(),
             });
             setForm(emptyReservation);
             setStatus({ busy: false, error: "", success: "Thanks! Your reservation request has been sent." });
